@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ScoreSight - Home</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+</head>
+<body>
+  <div class="background"></div>
+
+  <div class="navbar">
+    <h1>ScoreSight</h1>
+    <div>
+  <a href="#predict">Predict</a>
+  <a href="#stats">Team Statistics</a>
+  <a href="#goals">Full-Time Goals</a>
+  <a href="#comparison">Head-to-Head</a>
+  <a href="{{ url_for('about') }}">About</a>
+  <a href="{{ url_for('latest_news') }}" class="btn btn-info">📰 Latest EPL News</a>
+  <a href="{{ url_for('live_matches') }}" class="btn btn-primary">Live Matches</a>
+
+  <form action="{{ url_for('logout') }}" method="POST" style="display:inline;">
+    <button type="submit" class="logout">Logout</button>
+  </form>
+</div>
+</div>
+
+  <div class="container">
+    <!-- Hero Section / Topic -->
+<section class="hero">
+  <h1>Welcome to ScoreSight</h1>
+  <h3>The AI-Powered Football Match Prediction System</h3>
+  <p>
+    ScoreSight uses advanced machine learning models to analyze team stats, recent performance, and historical data —
+    delivering accurate match outcome predictions, goal forecasts, and insightful comparisons.Here, you can find expertly-researched and free football betting predictions from leagues and matches from around the globe.
+  </p><br>
+  <p>
+    Our team of industry-leading experts and tipsters are football fans first, and We believe in providing our fellow supporters the best possible football match predictions available anywhere, focusing on precision and care. To do this, we dive as deep as possible into every statistical and historical avenue for the biggest games of the day, providing you with a football prediction you can trust at a price you can enjoy.
+  </p>
+</section>
+
+<!-- Existing sections below -->
+<div class="container">
+  <section id="predict" class="glass-card">
+  <h2>Predict Match Outcome</h2>
+  <p>Analyze match data and predict win/draw/loss.</p>
+  <a href="{{ url_for('predict') }}"><button class="predict-btn">Predict Now</button></a>
+  </section>
+
+
+    <section id="goals" class="glass-card">
+      <h2>Full-Time Goals</h2>
+      <p>View goal predictions and scoring trends.</p>
+      <a href="{{ url_for('full_time_goals') }}"><button>View Goals</button></a>
+    </section>
+
+    <section id="stats" class="glass-card">
+  <h2>Team Statistics</h2>
+  <p>Analyze real-time Premier League team performance using live data.</p>
+  <a href="/team_stats"><button class="predict-btn">Analyze Stats</button></a>
+</section>
+
+    <section id="comparison" class="glass-card">
+      <h2>Head-to-Head Comparison</h2>
+      <p>Compare historical data between two teams.</p>
+      <a href="{{ url_for('head_to_head') }}" ><button>⚔️ Compare Now</button></a>
+    </section>
+  </div>
+<div class="container">
+    <div class="section-header">
+        <h2>Today's Match Predictions: Your Daily Dose of Football Insight</h2>
+        <p>
+            At Football Park, we stay on top of the biggest and brightest games from across the globe, every single day. Our football predictions cover a wide variety of leagues and matches, ensuring you’ll always find a match prediction you want to look further into.<br><br>
+            Our team of experts dive deep into every medium possible, from current form and injury problems all the way down to transfer speculation and individual players to derive a research-based, trustworthy football prediction.
+        </p>
+</div>
+<div class="container">
+    <div class="section-header">
+        <h2>Our Prediction Methodology: Predictions by Football Enthusiasts and Experts</h2>
+        <p>
+            Our team of industry-leading experts and tipsters are football fans first, and we dive as deep as possible into every statistical and historical avenue for the biggest games. Behind every football betting prediction comes due diligence and effort put into researching every piece of available data and context, ensuring we provide only the best football predictions on the market.<br><br>
+            Utilising our expanding team of experts and former Football League scouts, we look into wide-ranging statistical data, from things as broad as recent form and historical head-to-head data all the way along to key players, tactical analysis, and even injury issues. We also consider qualitative factors like home and away results and player form to produce a football prediction that we have full confidence in publishing.<br><br>
+            We never post predictions for the sake of it; every single tip comes with proper analysis and attention to provide the best tips on the market for our readers.
+           </p>
+           </div>
+</div>
+<!-- 💬 Floating Chatbot Button -->
+<div id="chat-bubble" title="Chat with ScoreSight AI">💬</div>
+
+<style>
+  /* 💬 Floating Chat Button Styles */
+  #chat-bubble {
+    position: fixed;
+    bottom: 25px;
+    right: 25px;
+    width: 65px;
+    height: 65px;
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(10px);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    color: white;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    z-index: 1000;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+  }
+
+  #chat-bubble:hover {
+    transform: scale(1.15);
+    background: rgba(255, 255, 255, 0.25);
+  }
+
+  /* Mobile optimization */
+  @media (max-width: 768px) {
+    #chat-bubble {
+      width: 55px;
+      height: 55px;
+      font-size: 26px;
+      bottom: 20px;
+      right: 20px;
+    }
+  }
+</style>
+
+<script>
+  // 🧠 Redirect to full-screen chat page
+  document.getElementById("chat-bubble").addEventListener("click", () => {
+    window.location.href = "/chat"; // make sure your chat page route is /chat
+  });
+</script>
+<section class="reviews">
+  <h2>⭐ What Our Users Say</h2>
+
+  <div class="review-container">
+    <div class="review-card">
+      <p>“This app predicted the match result perfectly! It feels like having an AI coach beside me.”</p>
+      <h4>— Rahul M.</h4>
+      <div class="stars">⭐⭐⭐⭐⭐</div>
+    </div>
+
+    <div class="review-card">
+      <p>“I love how simple and clean the chat interface is. The Gemini commentary is a great touch!”</p>
+      <h4>— Aisha K.</h4>
+      <div class="stars">⭐⭐⭐⭐⭐</div>
+    </div>
+
+    <div class="review-card">
+      <p>“I use this before every Premier League weekend — surprisingly accurate predictions!”</p>
+      <h4>— Daniel P.</h4>
+      <div class="stars">⭐⭐⭐⭐⭐</div>
+    </div>
+  </div>
+</section>
+
+<footer>Terms and Conditions - Privacy Policy - Disclaimer<br><br>
+
+© 2025 FootballPredictions.com - All rights reserved.</footer> 
+</body>
+</html>

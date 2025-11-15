@@ -1,0 +1,146 @@
+body {
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+  background: transparent;
+  overflow-y: auto;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+}
+
+.background {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: url('/static/score.jpg') center/cover no-repeat;
+  filter: blur(8px) brightness(0.4);
+  z-index: 0;
+}
+
+.predict-container {
+  position: relative;
+  z-index: 1;
+  width: 85%;
+  max-width: 1000px;
+  padding: 40px;
+  border-radius: 25px;
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 0 25px rgba(140, 0, 255, 0.8);
+  text-align: center;
+  color: white;
+}
+
+h2 {
+  font-size: 26px;
+  margin-bottom: 25px;
+}
+
+.top-row {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+  flex-wrap: wrap;
+  margin-bottom: 30px;
+}
+
+select, input[type="date"] {
+  padding: 10px 15px;
+  border-radius: 8px;
+  border: none;
+  outline: none;
+  font-size: 15px;
+  min-width: 200px;
+  background: white;
+  color: black;
+  cursor: pointer;
+}
+
+select {
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+button {
+  background: linear-gradient(90deg, #9d4edd, #7b2cbf);
+  border: none;
+  color: white;
+  padding: 10px 18px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: 500;
+  transition: 0.3s;
+}
+
+button:hover {
+  transform: scale(1.05);
+  box-shadow: 0 0 12px #c77dff;
+}
+
+/* Stats grid */
+.stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px 60px;
+  justify-items: center;
+  margin-bottom: 30px;
+}
+
+.home-stats, .away-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.counter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.counter input {
+  width: 50px;
+  height: 32px;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.2);
+  border: none;
+  border-radius: 6px;
+  color: white;
+  font-weight: bold;
+  font-size: 16px;
+}
+
+.minus, .plus {
+  width: 28px;
+  height: 28px;
+  font-size: 18px;
+  background: rgba(255, 255, 255, 0.3);
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  color: white;
+}
+
+.minus:hover, .plus:hover {
+  background: rgba(255, 255, 255, 0.6);
+}
+
+#predictBtn {
+  margin-top: 25px;
+  font-size: 18px;
+  padding: 12px 35px;
+  border-radius: 12px;
+  background: linear-gradient(90deg, #7b2cbf, #9d4edd);
+  color: white;
+  font-weight: 600;
+}
+#predictBtn:hover {
+  box-shadow: 0 0 15px #c77dff;
+}

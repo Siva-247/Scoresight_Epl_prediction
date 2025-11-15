@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Head-to-Head Comparison</title>
+
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+
+  <style>
+    body {
+      background: url('/static/stats.webp') no-repeat center center fixed;
+      background-size: cover;
+      color: #fff;
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    .overlay {
+      background: rgba(0, 0, 0, 0.7);
+      min-height: 100vh;
+      padding: 40px;
+      position: relative;
+    }
+
+    /* Home Button */
+    .home-btn {
+      position: absolute;
+      top: 20px;
+      left: 25px;
+      background: rgba(255, 255, 255, 0.15);
+      color: #fff;
+      border: none;
+      border-radius: 50%;
+      padding: 10px 13px;
+      font-size: 22px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .home-btn:hover {
+      background: rgba(0, 255, 204, 0.4);
+      transform: scale(1.1);
+    }
+
+    .compare-box {
+      background: rgba(255,255,255,0.08);
+      border-radius: 15px;
+      padding: 20px;
+      text-align: center;
+      backdrop-filter: blur(10px);
+    }
+
+    .btn-glow {
+      background-color: #00b386;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 20px;
+      transition: 0.3s;
+    }
+
+    .btn-glow:hover {
+      box-shadow: 0 0 15px #00b386;
+      background-color: #00a376;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="overlay">
+    <!-- 🏠 Home Button -->
+    <button class="home-btn" onclick="window.location.href='{{ url_for('home') }}'">
+      <i class="bi bi-house-fill"></i>
+    </button>
+
+    <h1 class="text-center mb-4 fw-bold">⚔️ Head-to-Head Comparison</h1>
+
+    <!-- TEAM SELECTION FORM -->
+    <form method="POST" class="text-center mb-4">
+      <div class="d-flex justify-content-center gap-3 flex-wrap">
+        <select name="team1" class="form-select w-auto">
+          <option value="">Select Team 1</option>
+          {% for t in teams %}
+            <option value="{{t}}" {% if team1 == t %}selected{% endif %}>{{t}}</option>
+          {% endfor %}
+        </select>
+        <select name="team2" class="form-select w-auto">
+          <option value="">Select Team 2</option>
+          {% for t in teams %}
+            <option value="{{t}}" {% if team2 == t %}selected{% endif %}>{{t}}</option>
+          {% endfor %}
+        </select>
+        <button type="submit" class="btn-glow">Compare Now</button>
+      </div>
+    </form>
+
+    {% if error %}
+      <div class="text-center text-danger fs-5">{{ error }}</div>
+    {% endif %}
+
+    {% if matches %}
+      <!-- PIE CHART (Reduced Size) -->
+      <div class="compare-box mx-auto my-4" style="max-width:350px; height:250px;">
+        <h4 class="mb-3">Historical Matchups</h4>
+        <canvas id="h2hChart"></canvas>
+      </div>
+
+      <!-- LAST 5 MATCHES -->
+      <div class="compare-box mx-auto my-4" style="max-width:700px;">
+        <h4 class="mb-3">📅 Last 5 Matches</h4>
+        {% for m in matches %}
+          <div class="d-flex justify-content-between border-bottom py-2">
+            <div>{{ m["fixture"]["date"][:10] if m["fixture"] else "N/A" }}</div>
+            <div>{{ m["teams"]["home"]["name"] }} {{ m["goals"]["home"] }} - {{ m["goals"]["away"] }} {{ m["teams"]["away"]["name"] }}</div>
+          </div>
+        {% endfor %}
+      </div>
+
+      <!-- TEAM STATS -->
+      <div class="row justify-content-center">
+        <div class="col-md-5">
+          <div class="compare-box">
+            <h4>{{ team1 }}</h4>
+            <p>🏆 Wins: {{ wins_team1 }}</p>
+            <p>📊 Win Rate: {{ team1_winrate }}%</p>
+          </div>
+        </div>
+        <div class="col-md-5">
+          <div class="compare-box">
+            <h4>{{ team2 }}</h4>
+            <p>🏆 Wins: {{ wins_team2 }}</p>
+            <p>📊 Win Rate: {{ team2_winrate }}%</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- DRAW COUNT -->
+      <div class="text-center mt-4">
+        🤝 Draws: {{ draws }}
+      </div>
+    {% endif %}
+  </div>
+
+  {% if matches %}
+  <script>
+    const ctx = document.getElementById('h2hChart').getContext('2d');
+
+    new Chart(ctx, {
+      type: 'pie',
+      data: {
+        labels: ['{{ team1 }} Wins', 'Draws', '{{ team2 }} Wins'],
+        datasets: [{
+          data: [{{ wins_team1 }}, {{ draws }}, {{ wins_team2 }}],
+          backgroundColor: ['#28a745', '#ffc107', '#007bff'],
+          borderWidth: 1,
+          borderColor: '#222'
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            labels: {
+              color: '#fff',   // ✅ white legend text
+              font: { size: 13, weight: 'bold' }
+            },
+            position: 'bottom'
+          },
+          title: { display: false }
+        },
+        layout: { padding: 10 }
+      }
+    });
+  </script>
+  {% endif %}
+</body>
+</html>

@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Team Statistics - ScoreSight</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    /* ===== GENERAL STYLING ===== */
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: url("{{ url_for('static', filename='stadium.jpg') }}") no-repeat center center fixed;
+      background-size: cover;
+      color: #fff;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+    }
+
+    /* Dark overlay for readability */
+    body::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(10px);
+      z-index: 0;
+    }
+
+    /* ===== BACKGROUND PARTICLES ===== */
+    .particle {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.15);
+      animation: floatParticle linear infinite;
+      z-index: 1;
+    }
+
+    @keyframes floatParticle {
+      0% { transform: translateY(0) scale(1); opacity: 0.6; }
+      100% { transform: translateY(-120vh) scale(0.5); opacity: 0; }
+    }
+
+    /* ===== HEADING ===== */
+    h1 {
+      margin-top: 40px;
+      font-size: 2.3rem;
+      font-weight: 700;
+      text-align: center;
+      letter-spacing: 1px;
+      background: linear-gradient(90deg, #ff85a2, #f7c2ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      z-index: 2;
+    }
+
+    /* ===== DROPDOWN SECTION ===== */
+    .dropdown-container {
+      margin: 20px 0;
+      text-align: center;
+      padding: 20px 40px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.12);
+      box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+      backdrop-filter: blur(15px);
+      transition: 0.4s;
+      z-index: 2;
+    }
+
+    .dropdown-container:hover {
+      transform: scale(1.03);
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    select {
+      padding: 12px;
+      font-size: 16px;
+      border-radius: 12px;
+      border: none;
+      outline: none;
+      width: 260px;
+      background: rgba(0, 0, 0, 0.4);
+      color: #fff;
+      backdrop-filter: blur(10px);
+      text-align: center;
+      box-shadow: 0 0 10px rgba(255,255,255,0.15);
+      transition: 0.3s;
+    }
+
+    select option {
+      background-color: #222;
+      color: #fff;
+    }
+
+    select:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    button {
+      margin-top: 15px;
+      padding: 10px 25px;
+      border: none;
+      border-radius: 25px;
+      background: linear-gradient(135deg, #ff5f9e, #ff85c0);
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s ease-in-out;
+      box-shadow: 0 0 10px rgba(255, 95, 158, 0.6);
+    }
+
+    button:hover {
+      transform: scale(1.05);
+      background: linear-gradient(135deg, #ff85c0, #ffa3d2);
+      box-shadow: 0 0 20px rgba(255, 145, 200, 0.8);
+    }
+
+    /* ===== STATS CARDS ===== */
+    .stats-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 20px;
+      width: 90%;
+      max-width: 900px;
+      margin-top: 30px;
+      z-index: 2;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 20px;
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+      backdrop-filter: blur(15px);
+      transition: all 0.3s ease;
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 30px rgba(255, 150, 200, 0.4);
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    /* ===== CHART SECTION ===== */
+    #chart-container {
+      width: 85%;
+      max-width: 750px;
+      margin: 40px auto;
+      background: rgba(255,255,255,0.1);
+      padding: 25px;
+      border-radius: 25px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255,255,255,0.2);
+      transition: 0.4s;
+      animation: fadeInUp 0.8s ease forwards;
+      z-index: 2;
+    }
+
+    #chart-container:hover {
+      background: rgba(255,255,255,0.2);
+      transform: scale(1.02);
+    }
+
+    @keyframes fadeInUp {
+      0% { opacity: 0; transform: translateY(30px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ===== FLOATING FOOTBALL ICONS ===== */
+    .football {
+      position: absolute;
+      width: 40px;
+      height: 40px;
+      background: url('https://cdn-icons-png.flaticon.com/512/53/53283.png') no-repeat center/contain;
+      opacity: 0.6;
+      animation: floatBall 12s linear infinite;
+      z-index: 1;
+    }
+
+    @keyframes floatBall {
+      0% { transform: translateY(0) rotate(0deg); opacity: 0.7; }
+      100% { transform: translateY(-120vh) rotate(360deg); opacity: 0; }
+    }
+
+    /* ===== BACK BUTTON ===== */
+    .back-btn {
+      margin: 30px 0;
+      background: linear-gradient(135deg, #ff5f9e, #ff85c0);
+      color: white;
+      padding: 10px 25px;
+      border-radius: 30px;
+      text-decoration: none;
+      font-weight: 600;
+      transition: 0.3s;
+      box-shadow: 0 0 10px rgba(255,95,158,0.6);
+      z-index: 2;
+    }
+
+    .back-btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 20px rgba(255, 145, 200, 0.8);
+    }
+  </style>
+</head>
+
+<body>
+  <h1>Team Statistics Dashboard</h1>
+
+  <div class="dropdown-container">
+    <select id="teamSelect">
+      <option value="">Select a Team</option>
+      <option value="57">Arsenal</option>
+      <option value="61">Chelsea</option>
+      <option value="64">Liverpool</option>
+      <option value="65">Manchester City</option>
+      <option value="66">Manchester United</option>
+      <option value="73">Tottenham Hotspur</option>
+      <option value="338">Leicester City</option>
+      <option value="563">Everton</option>
+      <option value="341">Leeds United</option>
+      <option value="1044">Brentford</option>
+      <option value="397">Brighton</option>
+      <option value="354">Crystal Palace</option>
+      <option value="76">Wolverhampton</option>
+      <option value="328">Aston Villa</option>
+      <option value="394">Burnley</option>
+      <option value="715">Sheffield United</option>
+    </select>
+    <br />
+    <button onclick="fetchTeamStats()">Team Stats</button>
+  </div>
+
+  <div id="stats" class="stats-container" style="display:none;">
+    <div class="card"><h3>Matches Played</h3><p id="played">-</p></div>
+    <div class="card"><h3>Wins</h3><p id="wins">-</p></div>
+    <div class="card"><h3>Draws</h3><p id="draws">-</p></div>
+    <div class="card"><h3>Losses</h3><p id="losses">-</p></div>
+    <div class="card"><h3>Goals Scored</h3><p id="goals_scored">-</p></div>
+    <div class="card"><h3>Goals Conceded</h3><p id="goals_conceded">-</p></div>
+  </div>
+
+  <div id="chart-container" style="display:none;">
+    <h2 style="text-align:center;">Goals in Last 5 Matches</h2>
+    <canvas id="goalsChart"></canvas>
+    <p style="text-align:center;">This chart shows how consistently your selected team has been scoring in their recent matches.</p>
+  </div>
+
+  <a href="{{ url_for('home') }}" class="back-btn">⬅ Back to Home</a>
+
+  <script>
+    // ---- FOOTBALL & PARTICLES CREATION ----
+    const createVisuals = () => {
+      for (let i = 0; i < 5; i++) {
+        const ball = document.createElement("div");
+        ball.classList.add("football");
+        ball.style.left = Math.random() * 100 + "vw";
+        ball.style.animationDuration = 8 + Math.random() * 6 + "s";
+        ball.style.width = ball.style.height = 30 + Math.random() * 20 + "px";
+        document.body.appendChild(ball);
+        setTimeout(() => ball.remove(), 13000);
+      }
+
+      for (let i = 0; i < 8; i++) {
+        const particle = document.createElement("div");
+        particle.classList.add("particle");
+        particle.style.left = Math.random() * 100 + "vw";
+        particle.style.width = particle.style.height = 10 + Math.random() * 10 + "px";
+        particle.style.animationDuration = 10 + Math.random() * 5 + "s";
+        document.body.appendChild(particle);
+        setTimeout(() => particle.remove(), 15000);
+      }
+    };
+    setInterval(createVisuals, 2500);
+    createVisuals();
+
+    // ---- FETCH TEAM STATS ----
+    async function fetchTeamStats() {
+      const teamId = document.getElementById("teamSelect").value;
+      if (!teamId) {
+        alert("Please select a team!");
+        return;
+      }
+
+      const res = await fetch(`/api/analyse_stats?team_id=${teamId}`);
+      const data = await res.json();
+
+      if (data.error) {
+        alert("Error: " + data.error);
+        return;
+      }
+
+      document.getElementById("stats").style.display = "grid";
+      document.getElementById("chart-container").style.display = "block";
+
+      document.getElementById("played").textContent = data.played;
+      document.getElementById("wins").textContent = data.wins;
+      document.getElementById("draws").textContent = data.draws;
+      document.getElementById("losses").textContent = data.losses;
+      document.getElementById("goals_scored").textContent = data.goals_scored;
+      document.getElementById("goals_conceded").textContent = data.goals_conceded;
+
+      renderChart(data.goals_last5);
+    }
+
+    let chart;
+    function renderChart(goals) {
+      const ctx = document.getElementById("goalsChart").getContext("2d");
+      if (chart) chart.destroy();
+      chart = new Chart(ctx, {
+        type: "line",
+        data: {
+          labels: ["Match 1", "Match 2", "Match 3", "Match 4", "Match 5"],
+          datasets: [{
+            label: "Goals Scored",
+            data: goals,
+            borderColor: "#FF5F9E",
+            backgroundColor: "rgba(255,95,158,0.3)",
+            borderWidth: 3,
+            fill: true,
+            tension: 0.3,
+            pointBackgroundColor: "#fff",
+            pointRadius: 5,
+            pointHoverRadius: 7
+          }]
+        },
+        options: {
+          scales: { y: { beginAtZero: true, ticks: { color: "#fff" } }, x: { ticks: { color: "#fff" } } },
+          plugins: { legend: { display: false } }
+        }
+      });
+    }
+  </script>
+</body>
+</html>

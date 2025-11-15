@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>ScoreSight AI Chatbot</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  body {
+    font-family: "Poppins", sans-serif;
+    margin: 0;
+    height: 100vh;
+    background: linear-gradient(135deg, #d535cb, #4d5abe, #b21da8);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+  }
+
+  /* Full-screen chat container */
+  .chat-container {
+    width: 50vw;
+    height: 60vh;
+    background: rgba(161, 86, 158, 0.9);
+    border-radius: 20px;
+    display: flex;
+    flex-direction: column;
+    padding: 20px;
+    box-shadow: 0 0 30px rgba(0,0,0,0.5);
+    color: #000;
+    position: relative;
+  }
+
+  .chat-box {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-right: 10px;
+  }
+
+  .message {
+    padding: 14px 20px;
+    border-radius: 20px;
+    max-width: 80%;
+    word-wrap: break-word;
+    line-height: 1.5;
+    font-size: 17px;
+  }
+
+  .message.user { align-self: flex-end; background: #1abc9c; color: white; }
+  .message.bot { align-self: flex-start; background: #2c3e50; color: white; }
+
+  .chart-card {
+    background: rgba(0,0,0,0.1);
+    padding: 15px;
+    border-radius: 15px;
+    margin-top: 10px;
+    text-align: center;
+  }
+
+  .typing { font-style: italic; opacity: 0.8; }
+
+  /* Input area */
+  .input-area {
+    display: flex;
+    gap: 10px;
+    margin-top: 15px;
+  }
+
+  #user-input {
+    flex: 1;
+    padding: 18px 20px;
+    border-radius: 30px;
+    border: 1px solid #ccc;
+    font-size: 18px;
+  }
+
+  .input-area button {
+    padding: 16px 25px;
+    border-radius: 30px;
+    font-size: 17px;
+    font-weight: bold;
+    cursor: pointer;
+    border: none;
+    transition: 0.3s;
+  }
+
+  .send-btn { background: #1abc9c; color: white; }
+  .send-btn:hover { background: #16a085; }
+
+  .history-btn { background: #4d5abe; color: white; }
+  .history-btn:hover { background: #3c49a3; }
+
+  .new-btn { background: #d535cb; color: white; }
+  .new-btn:hover { background: #aa2f9c; }
+
+  /* History panel floating */
+  #history-panel {
+    position: fixed;
+    top: 50px;
+    right: 20px;
+    width: 380px;
+    max-height: 80vh;
+    background: rgba(255,255,255,0.95);
+    border-radius: 15px;
+    padding: 20px;
+    overflow-y: auto;
+    display: none;
+    z-index: 100;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.7);
+    color: #000;
+  }
+
+  #history-panel h2 { margin-top: 0; text-align: center; }
+
+  .history-item {
+    background: rgba(0,0,0,0.05);
+    padding: 12px;
+    border-radius: 12px;
+    margin: 6px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+
+  .history-item:hover { background: rgba(0,0,0,0.1); }
+
+  .delete-btn {
+    background: transparent;
+    border: none;
+    color: red;
+    font-weight: bold;
+    font-size: 16px;
+    cursor: pointer;
+  }
+
+</style>
+</head>
+<body>
+
+<div class="chat-container">
+  <h1>⚽ ScoreSight AI Assistant</h1>
+  <div class="chat-box" id="chat-box">
+    <div class="message bot">👋 Hi there! I'm your football prediction assistant. Let's begin!</div>
+  </div>
+
+  <div class="input-area">
+    <input type="text" id="user-input" placeholder="Type your message..." autocomplete="off">
+    <button class="send-btn" onclick="sendMessage()">Send</button>
+    <button class="history-btn" onclick="toggleHistory()">History</button>
+    <button class="new-btn" onclick="newChat()">+ New Chat</button>
+  </div>
+</div>
+
+<!-- History Panel -->
+<div id="history-panel">
+  <h2>Chat History</h2>
+  <div id="history-list"></div>
+</div>
+
+<script>
+let currentSession = null;
+const chatBox = document.getElementById("chat-box");
+const userInput = document.getElementById("user-input");
+const historyPanel = document.getElementById("history-panel");
+const historyList = document.getElementById("history-list");
+
+// Toggle history panel
+function toggleHistory() {
+  historyPanel.style.display = historyPanel.style.display === "block" ? "none" : "block";
+}
+
+// Load all sessions
+async function loadHistory() {
+  const res = await fetch("/get_sessions");
+  const data = await res.json();
+  historyList.innerHTML = "";
+  data.sessions?.forEach(session => {
+    const item = document.createElement("div");
+    item.classList.add("history-item");
+
+    const titleDiv = document.createElement("div");
+    titleDiv.textContent = session.title;
+    titleDiv.style.flex = "1";
+
+    titleDiv.addEventListener("click", async () => {
+      currentSession = session.id;
+      await loadSessionMessages(session.id);
+      historyPanel.style.display = "none";
+    });
+
+    const delBtn = document.createElement("button");
+    delBtn.textContent = "X";
+    delBtn.classList.add("delete-btn");
+    delBtn.addEventListener("click", async (e) => {
+      e.stopPropagation();
+      await fetch("/delete_chat", {
+        method:"POST",
+        headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({session_id: session.id})
+      });
+      loadHistory();
+      if(currentSession === session.id){
+        chatBox.innerHTML = '<div class="message bot">👋 Hi there! I\'m your football prediction assistant. Let\'s begin!</div>';
+        currentSession = null;
+      }
+    });
+
+    item.appendChild(titleDiv);
+    item.appendChild(delBtn);
+    historyList.appendChild(item);
+  });
+}
+
+// Load session messages
+async function loadSessionMessages(sessionId){
+  const res = await fetch(`/get_session/${sessionId}`);
+  const data = await res.json();
+  chatBox.innerHTML = "";
+  data.messages?.forEach(msg => appendMessage(msg.sender, msg.message));
+}
+
+// Append message
+function appendMessage(sender, text){
+  const msg = document.createElement("div");
+  msg.classList.add("message", sender);
+  msg.textContent = text;
+  chatBox.appendChild(msg);
+  chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+// Typing indicator
+function showTyping(){
+  const typing = document.createElement("div");
+  typing.classList.add("message","bot","typing");
+  typing.textContent = "⚙️ Thinking...";
+  chatBox.appendChild(typing);
+  chatBox.scrollTop = chatBox.scrollHeight;
+  return typing;
+}
+
+// Send message
+async function sendMessage(){
+  const message = userInput.value.trim();
+  if(!message || !currentSession) return;
+  appendMessage("user", message);
+  userInput.value = "";
+  const typing = showTyping();
+  try {
+    const res = await fetch("/chatbot", {
+      method:"POST",
+      headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({message, session_id: currentSession})
+    });
+    const data = await res.json();
+    typing.remove();
+    if(data.reply) appendMessage("bot", data.reply);
+    if(data.chart){
+      const card = document.createElement("div");
+      card.classList.add("chart-card");
+      card.innerHTML = `<h3>📊 Winning Probabilities</h3><img src="${data.chart}" alt="Chart">`;
+      chatBox.appendChild(card);
+    }
+
+    // Save message
+    await fetch("/add_message", {
+      method:"POST",
+      headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({session_id: currentSession, sender:"user", message:message})
+    });
+    if(data.reply) await fetch("/add_message", {
+      method:"POST",
+      headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({session_id: currentSession, sender:"bot", message:data.reply})
+    });
+
+    loadHistory();
+  } catch(err){
+    typing.remove();
+    appendMessage("bot","❌ Error connecting to server.");
+    console.error(err);
+  }
+}
+
+// New chat
+async function newChat(){
+  const res = await fetch("/new_session",{method:"POST"});
+  const data = await res.json();
+  currentSession = data.session_id;
+  chatBox.innerHTML = '<div class="message bot">👋 Hi there! I\'m your football prediction assistant. Let\'s begin!</div>';
+  loadHistory();
+}
+
+// Enter key
+userInput.addEventListener("keypress", e => { if(e.key === "Enter") sendMessage(); });
+
+// On load
+window.onload = async () => {
+  await loadHistory();
+  if(!currentSession){
+    const res = await fetch("/new_session",{method:"POST"});
+    const data = await res.json();
+    currentSession = data.session_id;
+  }
+}
+</script>
+
+</body>
+</html>
